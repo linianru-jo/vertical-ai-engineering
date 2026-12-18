@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run unit tests (all 5 guardrails)
+        run: python -m unittest discover -s tests -v
+
+      - name: Run all 5 guardrail standalone demos
+        run: |
+          python issue-01-five-guardrails/safe_ingest.py
+          python issue-01-five-guardrails/02_rules_vs_judgment.py
+          python issue-01-five-guardrails/03_approval_audit_trail.py
+          python issue-01-five-guardrails/04_regression_and_review.py
+          python issue-01-five-guardrails/05_access_and_compute.py
